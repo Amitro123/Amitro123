@@ -17,9 +17,9 @@ from fontTools.varLib.instancer import instantiateVariableFont
 OUT = Path(__file__).parent
 THEMES = {
     "light": dict(ink="#1b2130", soft="#596273", idle="#e3e7ee", line="#c3cad6",
-                  good="#2f5bea", bad="#d9472b", good_text="#2f5bea", bad_text="#c93f24"),
+                  good="#2f5bea", bad="#d9472b"),
     "dark": dict(ink="#eef1f7", soft="#9aa4b5", idle="#2b323e", line="#4a5464",
-                 good="#3d67f5", bad="#d9502f", good_text="#7d9dff", bad_text="#ff8468"),
+                 good="#3d67f5", bad="#d9502f"),
 }
 
 WHITE = "#ffffff"
@@ -36,7 +36,6 @@ class Face:
         return sum(self.glyphs[self.cmap[ord(c)]].width for c in text) * size / self.upm
 
     def draw(self, text, x, y, size, fill, anchor="start", extra=""):
-        """Left to right, in the order given: callers pass single Hebrew letters."""
         x -= {"start": 0, "middle": .5, "end": 1}[anchor] * self.width(text, size)
         k = size / self.upm
         pen = SVGPathPen(self.glyphs, lambda v: f"{v:.1f}".rstrip("0").rstrip("."))
@@ -58,48 +57,44 @@ def frames(name, *steps):
 
 
 def hero(t, bold, text):
-    """The name in the order a naive extractor returns it, then in reading order."""
-    w, h, size, gap, space, top = 800, 400, 76, 8, 34, 230
-    read = "עמית רוזן"
-    letters = read.replace(" ", "")
-    n = len(letters)
-    row = n * size + (n - 2) * gap + space
-    left = (w - row) / 2
+    """One agent run as a trace: each step has a bar and a cost, and a failed check causes a retry."""
+    w, h, left, top, pitch = 800, 452, 40, 186, 40
+    # step, cost, [(start, end, passed)] on a 0-100 time axis; the figures are a made-up sample
+    steps = [("plan", "$0.002", [(0, 12, True)]),
+             ("retrieve", "$0.001", [(12, 30, True)]),
+             ("act", "$0.014", [(30, 46, True), (56, 72, True)]),
+             ("check", "$0.003", [(46, 56, False), (72, 82, True)]),
+             ("answer", "$0.006", [(82, 100, True)])]
+    x0, scale = 180, 4.7
+    at = lambda v: 6 + v * .5  # the run plays between 6% and 56% of the loop, then holds
 
-    def slot(i, brk):
-        return left + i * (size + gap) + (space - gap if i >= brk else 0)
-
-    css = "g,rect,path{animation-duration:11s;animation-iteration-count:infinite}"
+    # opens on its finished frame, like the strips below
+    css = ("g,rect,path{animation-delay:-8.4s;animation-duration:12s;animation-iteration-count:infinite}"
+           "rect{transform-box:fill-box;transform-origin:left}")
     body = bold.draw("Amit Rosen", w / 2, 62, 58, t["ink"], "middle")
-    body += text.draw("I give coding agents what they’re missing:", w / 2, 108, 27, t["soft"], "middle")
-    body += text.draw("memory, checks and Hebrew.", w / 2, 142, 27, t["soft"], "middle")
-    css += frames("before", ("0%,16%", "opacity:1"), ("20%,95%", "opacity:0"), ("99%,100%", "opacity:1"))
-    css += frames("after", ("0%,40%", "opacity:0"), ("45%,92%", "opacity:1"), ("95%,100%", "opacity:0"))
-    css += ".b{opacity:0;animation-name:before}.a{animation-name:after}"
-
-    for i, c in enumerate(letters):
-        end, start = slot(n - 1 - i, 4), slot(i, 4)
-        dx = start - end
-        pair = min(i, n - 1 - i)
-        a = 16 + pair * 4
-        b = a + 12
-        lift = (-1 if i < n / 2 else 1) * (66 - pair * 5)
-        css += frames(f"x{i}", (f"0%,{a}%", f"transform:translateX({dx:g}px);animation-timing-function:cubic-bezier(.6,0,.3,1)"),
-                      (f"{b}%,94%", "transform:none;animation-timing-function:cubic-bezier(.6,0,.3,1)"),
-                      ("99%,100%", f"transform:translateX({dx:g}px)"))
-        css += frames(f"y{i}", (f"0%,{a}%", "transform:none;animation-timing-function:ease-out"),
-                      (f"{(a + b) / 2:g}%", f"transform:translateY({lift}px);animation-timing-function:ease-in"),
-                      (f"{b}%,100%", "transform:none"))
-        for part, wrong, right in (("t", t["idle"], t["good"]), ("i", t["ink"], WHITE)):
-            css += frames(f"{part}{i}", (f"0%,{b - 2}%", f"fill:{wrong}"), (f"{b}%,94%", f"fill:{right}"),
-                          ("96%,100%", f"fill:{wrong}"))
-            css += f".{part}{i}{{animation-name:{part}{i}}}"
-        css += f".x{i}{{animation-name:x{i}}}.y{i}{{animation-name:y{i}}}"
-        body += (f'<g class="x{i}"><g class="y{i}"><rect class="t{i}" x="{end:g}" y="{top}" width="{size}" '
-                 f'height="{size}" rx="10" fill="{t["good"]}"/>'
-                 + bold.draw(c, end + size / 2, top + 54, 50, WHITE, "middle", f'class="i{i}"') + "</g></g>")
-    body += text.draw("what the agent gets", w / 2, 384, 24, t["bad_text"], "middle", 'class="b"')
-    body += text.draw("what the page says", w / 2, 384, 24, t["good_text"], "middle", 'class="a"')
+    body += text.draw("AI Solutions Architect", w / 2, 104, 30, t["ink"], "middle")
+    body += text.draw("Enterprise AI, agents, RAG, observability, FinOps", w / 2, 140, 25, t["soft"], "middle")
+    n = 0
+    for row, (name, cost, spans) in enumerate(steps):
+        y = top + row * pitch
+        body += text.draw(name, left, y + 23, 24, t["soft"])
+        body += f'<path d="M{x0} {y + 15}H{x0 + 100 * scale:g}" stroke="{t["idle"]}" stroke-width="2"/>'
+        for start, end, passed in spans:
+            css += frames(f"s{n}", (f"0%,{at(start):g}%", "transform:scaleX(0)"),
+                          (f"{at(end):g}%,95%", "transform:none;opacity:1"), ("99%", "transform:none;opacity:0"),
+                          ("100%", "transform:scaleX(0);opacity:0"))
+            css += f".s{n}{{animation-name:s{n};animation-timing-function:linear}}"
+            body += (f'<rect class="s{n}" x="{x0 + start * scale:g}" y="{y}" width="{(end - start) * scale:g}" '
+                     f'height="30" rx="6" fill="{t["good"] if passed else t["bad"]}"/>')
+            n += 1
+        done = at(spans[-1][1])
+        css += frames(f"c{row}", (f"0%,{done:g}%", "opacity:0"), (f"{done + 2:g}%,95%", "opacity:1"), ("99%,100%", "opacity:0"))
+        css += f".c{row}{{animation-name:c{row}}}"
+        body += text.draw(cost, 760, y + 23, 24, t["soft"], "end", f'class="c{row}"')
+    y = top + len(steps) * pitch + 8
+    body += f'<path d="M{left} {y}H760" stroke="{t["line"]}" stroke-width="2"/>'
+    body += text.draw("a sample run, every step traced", left, y + 36, 24, t["soft"])
+    body += bold.draw("$0.026", 760, y + 36, 26, t["ink"], "end", 'class="c4"')
     return page(w, h, css, body)
 
 
