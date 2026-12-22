@@ -1,24 +1,39 @@
-### Hi there, I'm Amit 👋
-**AI Solution Engineer & Automation Expert**
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="art/hero-dark.svg"><img src="art/hero-light.svg" width="100%" alt="Amit Rosen. I give coding agents what they’re missing: memory, checks and Hebrew. Eight letter tiles spell the name עמית רוזן backwards, the way an agent often gets it, then trade places until it reads correctly."></picture></p>
 
-I specialize in building intelligent systems that bridge the gap between AI capabilities and real-world business needs. My focus is on robust architecture, security, and practical implementation of Agents (RAG/MCP).
+I'm an AI solution engineer. I build tools for the places where coding agents go wrong.
 
-🚀 **What I'm working on:**
-* **[LinkedIn Brain Node](https://github.com/Amitro123/LinkedIn-KnowledgeBase):** An autonomous RAG system turning saved posts into an active knowledge base using Gemini 2.5 Flash.
-* **[GitHub Automation Agent](https://github.com/Amitro123/automation-service):** A CI/CD orchestration tool integrating Anthropic's **MCP** for intelligent code reviews and self-healing documentation.
-* **[AI LinkedIn Post Generator](https://github.com/Amitro123/ai-linkedin-post-generator):** A multi-agent system (CrewAI) with 5 specialized agents that orchestrate viral Hebrew content generation. Built with Python & Reflex.
+### Hebrew that reads in the right order
 
-#### 🛠️ Developer Tools & Infrastructure
-* **[AutoFix Python Engine](https://github.com/Amitro123/autofix-python-engine):** An intelligent debugging tool using Gemini 2.0 with function calling for contextual analysis, variable tracing, and RAG-based fixes.
-* **[V-Shell (GitVoice)](https://github.com/Amitro123/V-Shell):** A voice-controlled shell assistant for hands-free Git operations, leveraging LLMs and advanced Speech-to-Text technology.
+Extract a Hebrew PDF and you often get every word reversed. It still looks like Hebrew, so nobody notices.
 
-#### 🌐 Full Stack & Integrations
-* **[EventPulse](https://github.com/Amitro123/EventPulse):** A live event discovery platform integrated directly with the Ticketmaster API.
+- **[anydocSkill](https://github.com/Amitro123/anydocSkill)** turns PDF, Word, PowerPoint and Excel files into Markdown in reading order. It checks the result against the original page and refuses when the text can't be trusted.
+- **[RTL-claude-mod](https://github.com/Amitro123/RTL-claude-mod)** fixes lines that mix Hebrew and English in Claude Code.
+- **[Presentation-skill](https://github.com/Amitro123/Presentation-skill)** builds a full slide deck as one HTML file, with right-to-left layout built in.
+- **[screenshot-context-ocr](https://github.com/Amitro123/screenshot-context-ocr)** turns a Windows screenshot into text you can paste, in Hebrew or English. The image never leaves your machine.
 
----
-🛠️ **Tech Stack:**
-* **AI/LLM:** OpenAI, Gemini, Anthropic (MCP), LangChain, RAG.
-* **Backend:** Python (FastAPI), Node.js.
-* **DevOps:** Docker, CI/CD, Cloud Architecture.
+### Agents that remember
 
-📫 **Let's Connect:** [LinkedIn](https://www.linkedin.com/in/amit-rosen-331732140)
+<picture><source media="(prefers-color-scheme: dark)" srcset="art/memory-dark.svg"><img src="art/memory-light.svg" width="100%" alt="Entries land in a log. When the same mistake appears a third time, it becomes one rule, once you approve it."></picture>
+
+- **[agent-brain](https://github.com/Amitro123/agent-brain)** logs mistakes, successes and decisions. A pattern becomes a rule only after it repeats and you approve it.
+- **[lessons-hook](https://github.com/Amitro123/lessons-hook)** turns your corrections into one-line rules, with a line budget so the file never takes over the context window.
+- **[org-context](https://github.com/Amitro123/org-context)** scans the local repos you approve and tells your agent what already exists, with the evidence.
+- **[knowledgeBase-Agent](https://github.com/Amitro123/knowledgeBase-Agent)** is my library of AI links, kept in a Google Sheet and searchable by any agent over MCP.
+
+### Agents that get checked
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="art/checks-dark.svg"><img src="art/checks-light.svg" width="100%" alt="A change moves through spec, build, checks and review. Review sends it back to build once, then it passes and is approved."></picture>
+
+- **[claudemod](https://github.com/Amitro123/claudemod)** is a set of eleven mods for Claude Code. The one drawn above, `factory`, takes a feature from spec to reviewed pull request. Others track usage, memory and to-dos.
+- **[CodeReview-Agent](https://github.com/Amitro123/CodeReview-Agent)** takes a broken page or a failed CI run, reads your code, plans a fix and verifies it in your browser.
+- **[RedTeamProject](https://github.com/Amitro123/RedTeamProject)** attacks your own LLM system, measures what got through and helps you harden it.
+
+### Also worth a look
+
+- **[morning-briefing-dashboard](https://github.com/Amitro123/morning-briefing-dashboard)** builds a daily kanban board from your inbox, calendar and tasks.
+- **[project-rules-generator](https://github.com/Amitro123/project-rules-generator)** scans a repo and writes the rules an agent needs to work in it. `pip install project-rules-generator`
+- **[World Cup 2026](https://github.com/Amitro123/World_Cup_2026_prediction_workspace)** is a match predictor that updates win probabilities live from the score and the minute.
+
+Find me on [LinkedIn](https://www.linkedin.com/in/amit-rosen-331732140).
+
+<sub>The pictures are plain SVG, drawn by [a short Python script](art/build.py).</sub>
